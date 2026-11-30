@@ -1,0 +1,9 @@
+# Ligand-BLIND control (pin_z): small 4.9M, λ=1.0, no ligand encoding (one shared code).
+defaults: [../small_cotrain.yaml]
+model:
+  pin_z: true
+train:
+  lambda_subst: 1.0
+  out_dir: runs/small_noz_l10
+wandb:
+  name: small-noz-l10

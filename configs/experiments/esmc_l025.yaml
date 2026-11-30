@@ -1,0 +1,7 @@
+# ESMC co-training, λ=0.25 (50 epochs, 300M, 2-GPU). Reproduce: manifold train --config configs/experiments/esmc_l025.yaml
+defaults: [../esmc_cotrain.yaml]
+train:
+  lambda_subst: 0.25
+  out_dir: runs/esmc_50ep_l025
+wandb:
+  name: esmc-50ep-l025

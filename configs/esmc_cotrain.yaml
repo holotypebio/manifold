@@ -1,0 +1,36 @@
+# Canonical recipe: native ESM-C 300M (top-6 layers + FiLM), MLM + substitution co-training, 50 epochs.
+# The λ ablation only varies train.lambda_subst (see configs/experiments/esmc_l*.yaml).
+#   accelerate launch -m manifold.cli train --config configs/experiments/esmc_l025.yaml   # zero overrides
+model:
+  kind: esmc
+  name: esmc_300m
+  freeze: "6"
+  conditioned: true
+  dim_z: 32
+data:
+  mode: cotrain
+  substitutions: data/trellis_full_train.jsonl
+  eval_arms:                                     # inline report-card every train.eval_every steps
+    heldout_traj: data/arm_indep_test_effect.jsonl
+    heldout_clade: data/arm_phylo_test_effect.jsonl
+  eval_limit: 200
+optim:
+  lr: 1.0e-3                                     # the stable value from the original runs (do NOT sqrt-scale
+  backbone_lr: 2.0e-5                            # up: the substitution term diverges to NaN at 2.3e-3 over
+  weight_decay: 1.0e-4                           # the long 107k-step cosine schedule)
+  warmup_steps: 1000
+  schedule: cosine
+train:
+  steps: 107000                                  # 50 epochs over 1.09M branches at 512 samples/step
+  batch_size: 256                                # per process; 2-GPU DDP -> 512 global
+  num_workers: 0
+  lambda_subst: 0.25                             # swept: {0.0, 0.25, 0.5, 0.75, 1.0}
+  eval_every: 5000
+  save_every: 107000
+  log_every: 2000
+  out_dir: runs/esmc_cotrain
+  bf16: true
+wandb:
+  enabled: false                                 # set true (or override) to log to W&B
+  project: manifold-esmc-50ep
+  name: esmc-cotrain

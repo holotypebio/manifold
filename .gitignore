@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+runs/
+data/*.pt
+*.ckpt
+.pytest_cache/
+.DS_Store
+wandb/
+/data/
+logs/
+/output/
+
+# Environments
+.venv/
+venv/
+.env
+environment.sh
+environment*.sh

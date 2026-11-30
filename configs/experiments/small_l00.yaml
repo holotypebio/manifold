@@ -1,0 +1,7 @@
+# SMALL co-training, λ=0.0 (≈9.4 epochs, 4.9M, 1-GPU). Reproduce: manifold train --config configs/experiments/small_l00.yaml
+defaults: [../small_cotrain.yaml]
+train:
+  lambda_subst: 0.0
+  out_dir: runs/small_cotrain_l00
+wandb:
+  name: small-cotrain-l00

@@ -1,0 +1,38 @@
+# From-scratch 4.9M conditioned MLM (contour ep72 geometry), MLM + substitution co-training.
+#   manifold train --config configs/small_cotrain.yaml train.lambda_subst=0.5
+model:
+  kind: small
+  name: small
+  dim_z: 16
+  d_model: 256
+  n_layers: 6
+  n_heads: 4
+  mlp_ratio: 4
+  seq_len: 18
+data:
+  mode: cotrain
+  substitutions: data/trellis_full_train.jsonl
+  eval_arms:                                     # inline report-card every train.eval_every steps
+    heldout_traj: data/arm_indep_test_effect.jsonl
+    heldout_clade: data/arm_phylo_test_effect.jsonl
+  eval_limit: 200
+optim:
+  lr: 0.0028284271247461903                      # 1e-3 * sqrt(2048/256)
+  backbone_lr: 0.0028284271247461903             # from-scratch: single LR (no pretrained backbone)
+  weight_decay: 1.0e-4
+  warmup_steps: 1000
+  schedule: cosine
+train:
+  steps: 40000
+  batch_size: 256
+  num_workers: 0
+  lambda_subst: 0.5
+  eval_every: 5000
+  save_every: 20000
+  log_every: 1000
+  out_dir: runs/small_cotrain
+  bf16: false
+wandb:
+  enabled: false
+  project: manifold
+  name: small-cotrain-l0.5

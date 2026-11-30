@@ -1,0 +1,23 @@
+# Pure masked-LM finetuning of an ESM trunk on a sequence corpus.
+model:
+  name: facebook/esm2_t30_150M_UR50D   # or Synthyra/ESMplusplus_small (ESM-C) + trust_remote_code: true
+  freeze: none                          # full finetune
+  trust_remote_code: false
+data:
+  mode: mlm
+  sequences: data/sequences.fasta
+  max_len: 1024
+  mlm_probability: 0.15
+optim:
+  lr: 3.0e-4
+  backbone_lr: 2.0e-5
+  warmup_steps: 1000
+  schedule: cosine
+train:
+  steps: 50000
+  batch_size: 16
+  lambda_subst: 0.0
+  eval_every: 1000
+  save_every: 2000
+  out_dir: runs/mlm
+  bf16: true

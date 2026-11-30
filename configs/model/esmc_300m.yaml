@@ -1,0 +1,6 @@
+# ESM-C (~300M) via Synthyra's HF-native ESM++ reimplementation — no evolutionaryscale `esm` package needed.
+# Merge onto a train config, e.g.:  manifold train --config configs/train_cotrain.yaml \
+#     model.name=Synthyra/ESMplusplus_small model.trust_remote_code=true
+name: Synthyra/ESMplusplus_small
+freeze: none
+trust_remote_code: true

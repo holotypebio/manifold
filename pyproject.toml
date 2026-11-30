@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manifold"
+version = "1.0.0"
+description = "Clean training + evaluation for masked protein LMs, ESM finetuning, and the substitution (fixation) loss"
+requires-python = ">=3.10"
+dependencies = [
+    "torch==2.9.1",
+    "transformers>=4.48",
+    "accelerate>=1.0",
+    "omegaconf>=2.3",
+    "numpy>=1.24",
+    "boto3[crt]",
+    "wandb>=0.16",
+    "zstandard>=0.21",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4", "py-spy>=0.3"]
+esmc = ["esm>=3", "httpx"]     # native evolutionaryscale ESM-C (esmc_300m); for model.kind=esmc. esm imports httpx
+                                # but declares it only for Python >= 3.12, and this extra runs on 3.11
+
+[project.scripts]
+manifold = "manifold.cli:main"          # unified CLI: `manifold train|eval --config ...`
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+# --- uv package management ---------------------------------------------------------------------
+# The GPU stack is version-sensitive on this box (driver = CUDA 12.8):
+#   torch 2.9.1+cu128 + nvidia-nccl-cu12==2.28.3. torch pins nccl 2.27.5, which lacks
+#   ncclCommWindowRegister (see manifold-gpu-env), so we override it to 2.28.3.
+# Usage:  uv sync --extra esmc      (reproduce env from uv.lock)
+#         uv run manifold train --config configs/...
+[tool.uv]
+override-dependencies = ["nvidia-nccl-cu12==2.28.3"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
